@@ -1,9 +1,8 @@
 import os
 from flask import Flask, request, jsonify
 from dotenv import load_dotenv
-from azure.identity import InteractiveBrowserCredential
+from azure.identity import DefaultAzureCredential
 from azure.ai.projects import AIProjectClient
-
 
 load_dotenv()
 
@@ -11,7 +10,7 @@ app = Flask(__name__, static_folder="static")
 
 project = AIProjectClient(
     endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"],
-    credential=InteractiveBrowserCredential()
+    credential=DefaultAzureCredential()
 )
 
 AGENTS = {
@@ -36,7 +35,8 @@ def chat():
 
     try:
         client = project.get_openai_client(
-            agent_name=AGENTS[agent_key]
+            agent_name=AGENTS[agent_key],
+            default_headers={"Accept-Encoding": "identity"}
         )
         response = client.responses.create(
             input=message.strip()
@@ -51,4 +51,4 @@ def chat():
         }), 502
 
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    app.run(debug=False)
